@@ -1,0 +1,9 @@
+subject,description,channel,requester
+VPN connection error,VPN error 809 blocks work on laptop from home since 09:00,portal,u001
+SAP outage,"SAP-PROD outage at month-end. Error service unavailable for 40 users.",email,u004
+Printer jam,"Printer jams on every page, asset PR-42.",portal,u006
+MFA error,Entra MFA error blocks my work,chat,u003
+Outlook error,Outlook desktop shows error 0x800 while only I am affected,email,u005
+Wi-Fi issue,"Wi-Fi error on laptop at office since 08:00, workaround available",portal,u007
+Possible phishing,Received a phishing email on my laptop today,email,u008
+Help needed,My thing is not working,chat,u009
