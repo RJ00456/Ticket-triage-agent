@@ -218,3 +218,19 @@ def test_local_openai_backend_uses_organizer_configuration(monkeypatch):
     assert agent.triage(ticket("VPN error")).subcategory == "VPN"
     assert received == [{"api_key": "synthetic-test-key", "timeout": 8, "max_retries": 0}]
 
+
+
+def test_demo_preset_populates_ticket_without_running_triage():
+    app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=55).run()
+    app.selectbox(key="demo_case").select("SAP outage")
+    next(item for item in app.button if item.label == "Load example").click().run()
+    assert not app.exception
+    assert "40 users" in app.text_area(key="ticket_description").value
+    assert not audit_log.AUDIT_PATH.exists()
+    next(item for item in app.button if item.label == "Triage ticket").click().run()
+    assert not app.exception
+    assert [(item.label, item.value) for item in app.metric][:2] == [
+        ("Priority", "P1"), ("Assignment group", "APP_SUPPORT")
+    ]
+    assert next(item for item in app.button if item.label == "Approve and write back").disabled
+    assert [json.loads(line)["event"] for line in audit_log.AUDIT_PATH.read_text().splitlines()] == ["triage"]

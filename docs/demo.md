@@ -1,6 +1,6 @@
 # Judge demo
 
-Start the dispatcher with mock mode and keep the Evaluation tab open for the evidence.
+Start the dispatcher in mock mode. Open **Try a synthetic ticket**, pick a scenario, and click **Load example**. Click **Triage ticket** to produce a proposal. Use the **Evaluation** tab to review the saved benchmark.
 
 | Step | Input or action | Expected evidence |
 | --- | --- | --- |

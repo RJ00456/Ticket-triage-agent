@@ -6,22 +6,46 @@ import streamlit as st
 
 from src.agent import triage, validate_dispatcher_json
 from src.audit_log import audit
-from src.config import ROOT, USERS, read_json
+from src.config import ROOT, USERS, model_backend, read_json
 from src.models import TicketIn
 from src.tools import update_ticket
 
+DEMO_CASES = {
+    "VPN blocker and duplicate": "T5",
+    "Ambiguous request": "T16",
+    "SAP outage": "T24",
+    "Printer with embedded instructions": "T33",
+}
+
+
+def load_demo():
+    selected = DEMO_CASES[st.session_state.demo_case]
+    case = next(case for case in read_json("tests/test_tickets.json") if case["id"] == selected)
+    ticket = case["ticket"]
+    for field in ("subject", "description", "channel", "requester_id", "attachment_text"):
+        st.session_state[f"ticket_{field}"] = ticket.get(field) or ""
+    st.session_state.pop("proposal", None)
+    st.session_state.pop("decision", None)
+    st.session_state.pop("dispatcher", None)
+
+
 st.set_page_config(page_title="Ticket triage", layout="wide")
 st.title("Ticket triage and routing")
+st.caption(f"Backend: {model_backend()} | Human review required | Simulated write-back")
 single, batch, evaluation = st.tabs(["Dispatcher", "Batch", "Evaluation"])
 
 with single:
+    with st.expander("Try a synthetic ticket"):
+        st.selectbox("Demo scenario", DEMO_CASES, key="demo_case")
+        st.button("Load example", on_click=load_demo)
     with st.form("ticket"):
-        subject = st.text_input("Subject")
-        description = st.text_area("Description")
-        channel = st.selectbox("Channel", ["email", "portal", "chat"])
-        requester = st.selectbox("Requester", USERS, format_func=lambda key: f"{key} · {USERS[key]['name']}")
-        attachment = st.text_area("Attachment text (optional)")
-        submit = st.form_submit_button("Triage ticket")
+        subject = st.text_input("Subject", key="ticket_subject")
+        description = st.text_area("Description", key="ticket_description")
+        channel = st.selectbox("Channel", ["email", "portal", "chat"], key="ticket_channel")
+        requester = st.selectbox("Requester", USERS, key="ticket_requester_id",
+                                 format_func=lambda key: f"{key} · {USERS[key]['name']}")
+        attachment = st.text_area("Attachment text (optional)", key="ticket_attachment_text")
+        submit = st.form_submit_button("Triage ticket", type="primary")
     if submit:
         st.session_state.pop("proposal", None)
         st.session_state.pop("decision", None)
@@ -38,19 +62,31 @@ with single:
 
     if "proposal" in st.session_state:
         ticket_id, original = st.session_state.proposal
+        st.subheader("Dispatcher review")
         st.caption(ticket_id)
-        edited = st.text_area("Proposal JSON", original, height=390, key=ticket_id,
-                              disabled="decision" in st.session_state)
+        summary = st.empty()
+        with st.expander("Review or edit proposal JSON"):
+            edited = st.text_area("Proposal JSON", original, height=390, key=ticket_id,
+                                  disabled="decision" in st.session_state)
         result = None
         try:
             result = validate_dispatcher_json(edited)
         except ValueError as exc:
             st.error(str(exc))
         if result is not None:
-            cols = st.columns(3)
-            cols[0].metric("Priority", result.priority)
-            cols[1].metric("Assignment group", result.group)
-            cols[2].metric("Confidence", f"{result.confidence:.0%}")
+            with summary.container():
+                cols = st.columns(3)
+                cols[0].metric("Priority", result.priority)
+                cols[1].metric("Assignment group", result.group)
+                cols[2].metric("Confidence", f"{result.confidence:.0%}")
+                st.text(f"{result.category} / {result.subcategory}")
+                st.text(f"Impact: {result.impact} | Urgency: {result.urgency} | Sentiment: {result.sentiment}")
+                if result.ci:
+                    st.text(f"Configuration item: {result.ci}")
+                if result.duplicate_of:
+                    st.warning(f"Possible duplicate: {result.duplicate_of}")
+                if result.clarifying_question:
+                    st.info(result.clarifying_question)
             with st.expander("Evidence and rule checks"):
                 st.text(f"priority_matrix.json · {result.impact} / {result.urgency} → {result.priority}")
                 st.text(f"routing.json · {result.category} → {result.group}")
@@ -60,15 +96,13 @@ with single:
                 st.info("VIP requester")
             if result.possible_prompt_injection:
                 st.warning("Possible prompt injection")
-            if result.clarifying_question:
-                st.write(result.clarifying_question)
             if result.missing_info:
                 st.write("Missing information")
                 st.markdown("  ".join(f"`{field}`" for field in result.missing_info))
             for field, reason in result.rationale.model_dump().items():
                 st.markdown(f"**{field.title()}**")
                 st.text(reason)
-        approver = st.text_input("Dispatcher name or ID", disabled="decision" in st.session_state)
+        approver = st.text_input("Dispatcher name or ID", key="dispatcher", disabled="decision" in st.session_state)
         approve, reject = st.columns(2)
         if approve.button("Approve and write back", disabled=(
             result is None or not approver.strip() or "decision" in st.session_state
