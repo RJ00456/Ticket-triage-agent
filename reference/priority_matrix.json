@@ -1,0 +1,17 @@
+{
+  "High": {
+    "High": "P1",
+    "Medium": "P2",
+    "Low": "P3"
+  },
+  "Medium": {
+    "High": "P2",
+    "Medium": "P3",
+    "Low": "P4"
+  },
+  "Low": {
+    "High": "P3",
+    "Medium": "P4",
+    "Low": "P4"
+  }
+}

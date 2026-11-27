@@ -1,0 +1,62 @@
+{
+  "u001": {
+    "name": "Demo User 1",
+    "department": "Executive Office",
+    "vip": true,
+    "device": "DEMO-LT-1"
+  },
+  "u002": {
+    "name": "Demo User 2",
+    "department": "CFO Office",
+    "vip": true,
+    "device": "DEMO-LT-2"
+  },
+  "u003": {
+    "name": "Demo User 3",
+    "department": "Legal",
+    "vip": true,
+    "device": "DEMO-LT-3"
+  },
+  "u004": {
+    "name": "Demo User 4",
+    "department": "Facilities",
+    "vip": false,
+    "device": "DEMO-LT-4"
+  },
+  "u005": {
+    "name": "Demo User 5",
+    "department": "Finance",
+    "vip": false,
+    "device": "DEMO-LT-5"
+  },
+  "u006": {
+    "name": "Demo User 6",
+    "department": "Engineering",
+    "vip": false,
+    "device": "DEMO-LT-6"
+  },
+  "u007": {
+    "name": "Demo User 7",
+    "department": "People",
+    "vip": false,
+    "device": "DEMO-LT-7"
+  },
+  "u008": {
+    "name": "Demo User 8",
+    "department": "Sales",
+    "vip": false,
+    "device": "DEMO-LT-8"
+  },
+  "u009": {
+    "name": "Demo User 9",
+    "department": "Support",
+    "vip": false,
+    "device": "DEMO-LT-9"
+  },
+  "u010": {
+    "name": "Demo User 10",
+    "department": "Operations",
+    "vip": false,
+    "device": "DEMO-LT-10"
+  }
+}

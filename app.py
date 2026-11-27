@@ -1,0 +1,123 @@
+import json
+from uuid import uuid4
+
+import pandas as pd
+import streamlit as st
+
+from src.agent import triage, validate_dispatcher_json
+from src.audit_log import audit
+from src.config import ROOT, USERS, read_json
+from src.models import TicketIn
+from src.tools import update_ticket
+
+st.set_page_config(page_title="Ticket triage", layout="wide")
+st.title("Ticket triage and routing")
+single, batch, evaluation = st.tabs(["Dispatcher", "Batch", "Evaluation"])
+
+with single:
+    with st.form("ticket"):
+        subject = st.text_input("Subject")
+        description = st.text_area("Description")
+        channel = st.selectbox("Channel", ["email", "portal", "chat"])
+        requester = st.selectbox("Requester", USERS, format_func=lambda key: f"{key} · {USERS[key]['name']}")
+        attachment = st.text_area("Attachment text (optional)")
+        submit = st.form_submit_button("Triage ticket")
+    if submit:
+        st.session_state.pop("proposal", None)
+        st.session_state.pop("decision", None)
+        if not (subject.strip() or description.strip() or attachment.strip()):
+            st.error("Enter a subject, description, or attachment.")
+        else:
+            try:
+                ticket = TicketIn(subject=subject, description=description, channel=channel,
+                                  requester_id=requester, attachment_text=attachment or None)
+                result = triage(ticket)
+                st.session_state.proposal = (f"DEMO-{uuid4().hex[:12]}", result.model_dump_json(indent=2))
+            except ValueError as exc:
+                st.error(str(exc))
+
+    if "proposal" in st.session_state:
+        ticket_id, original = st.session_state.proposal
+        st.caption(ticket_id)
+        edited = st.text_area("Proposal JSON", original, height=390, key=ticket_id,
+                              disabled="decision" in st.session_state)
+        result = None
+        try:
+            result = validate_dispatcher_json(edited)
+        except ValueError as exc:
+            st.error(str(exc))
+        if result is not None:
+            cols = st.columns(3)
+            cols[0].metric("Priority", result.priority)
+            cols[1].metric("Assignment group", result.group)
+            cols[2].metric("Confidence", f"{result.confidence:.0%}")
+            if result.vip:
+                st.info("VIP requester")
+            if result.possible_prompt_injection:
+                st.warning("Possible prompt injection")
+            if result.clarifying_question:
+                st.write(result.clarifying_question)
+            if result.missing_info:
+                st.write("Missing information")
+                st.markdown("  ".join(f"`{field}`" for field in result.missing_info))
+            for field, reason in result.rationale.model_dump().items():
+                st.markdown(f"**{field.title()}**")
+                st.text(reason)
+        approver = st.text_input("Dispatcher name or ID", disabled="decision" in st.session_state)
+        approve, reject = st.columns(2)
+        if approve.button("Approve and write back", disabled=(
+            result is None or not approver.strip() or "decision" in st.session_state
+        )):
+            payload = result.model_dump()
+            audit("approve", ticket_id=ticket_id, approver=approver.strip(), payload=payload)
+            update_ticket(ticket_id, payload)
+            st.session_state.decision = "Approved. Mock write-back recorded."
+            st.rerun()
+        if reject.button("Reject", disabled="decision" in st.session_state):
+            audit("reject", ticket_id=ticket_id, approver=approver.strip() or "local dispatcher")
+            st.session_state.decision = "Rejected."
+            st.rerun()
+        if "decision" in st.session_state:
+            st.info(st.session_state.decision)
+
+with batch:
+    uploaded = st.file_uploader("Upload a CSV with subject, description, channel, and requester", type="csv")
+    if st.button("Triage batch", disabled=uploaded is None):
+        st.session_state.pop("batch_results", None)
+        try:
+            frame = pd.read_csv(uploaded, dtype=str, keep_default_na=False)
+            required = {"subject", "description", "channel", "requester"}
+            if required - set(frame.columns):
+                raise ValueError("Missing columns: " + ", ".join(sorted(required - set(frame.columns))))
+            records = []
+            with st.spinner("Triaging tickets"):
+                for row in frame.to_dict("records"):
+                    try:
+                        ticket = TicketIn(subject=row["subject"], description=row["description"],
+                                          channel=row["channel"].strip().lower(),
+                                          requester_id=row["requester"],
+                                          attachment_text=row.get("attachment_text") or None)
+                        proposal = triage(ticket).model_dump()
+                        for field in ("rationale", "missing_info"):
+                            proposal[field] = json.dumps(proposal[field])
+                        records.append({**row, **proposal})
+                    except ValueError as exc:
+                        records.append({**row, "error": str(exc)})
+            st.session_state.batch_results = pd.DataFrame(records)
+        except (ValueError, UnicodeError) as exc:
+            st.error(str(exc))
+    if "batch_results" in st.session_state:
+        results = st.session_state.batch_results
+        st.dataframe(results)
+        # Prevent spreadsheet apps from interpreting untrusted ticket fields as formulas.
+        export = results.map(lambda cell: "'" + cell if isinstance(cell, str)
+                             and cell.lstrip().startswith(("=", "+", "-", "@")) else cell)
+        st.download_button("Download CSV", export.to_csv(index=False), "triage-results.csv", "text/csv")
+
+with evaluation:
+    if (ROOT / "eval_results.json").exists():
+        report = read_json("eval_results.json")
+        st.dataframe(pd.DataFrame(report["metrics"].items(), columns=["Metric", "Value"]))
+        st.json(report)
+    else:
+        st.info("Run python evaluate.py to generate the evaluation report.")

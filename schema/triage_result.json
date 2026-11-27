@@ -1,0 +1,139 @@
+{
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "Access & Identity",
+        "Network & Connectivity",
+        "Email & Collaboration",
+        "Hardware",
+        "Software",
+        "Business Application",
+        "Server & Infrastructure",
+        "Security",
+        "Other"
+      ]
+    },
+    "subcategory": {
+      "type": "string"
+    },
+    "impact": {
+      "type": "string",
+      "enum": [
+        "High",
+        "Medium",
+        "Low"
+      ]
+    },
+    "urgency": {
+      "type": "string",
+      "enum": [
+        "High",
+        "Medium",
+        "Low"
+      ]
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ]
+    },
+    "group": {
+      "type": "string",
+      "enum": [
+        "SERVICE_DESK_L1",
+        "NETWORK_OPS",
+        "MESSAGING_TEAM",
+        "DESKSIDE_SUPPORT",
+        "SERVICE_DESK_L2",
+        "APP_SUPPORT",
+        "INFRA_OPS",
+        "SOC_TEAM"
+      ]
+    },
+    "ci": {
+      "type": "string"
+    },
+    "vip": {
+      "type": "boolean"
+    },
+    "sentiment": {
+      "type": "string",
+      "enum": [
+        "calm",
+        "frustrated",
+        "angry"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "rationale": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "string"
+        },
+        "group": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "priority",
+        "group"
+      ],
+      "additionalProperties": false
+    },
+    "missing_info": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "clarifying_question": {
+      "type": "string"
+    },
+    "duplicate_of": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "possible_prompt_injection": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "category",
+    "subcategory",
+    "impact",
+    "urgency",
+    "priority",
+    "group",
+    "ci",
+    "vip",
+    "sentiment",
+    "confidence",
+    "rationale",
+    "missing_info",
+    "clarifying_question",
+    "duplicate_of",
+    "possible_prompt_injection"
+  ],
+  "additionalProperties": false
+}

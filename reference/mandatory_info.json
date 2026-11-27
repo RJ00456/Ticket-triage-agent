@@ -1,0 +1,44 @@
+{
+  "Access & Identity": [
+    "account_or_system",
+    "error_message"
+  ],
+  "Network & Connectivity": [
+    "error_message",
+    "device",
+    "location",
+    "time_started"
+  ],
+  "Email & Collaboration": [
+    "client_used",
+    "error_message",
+    "users_affected"
+  ],
+  "Hardware": [
+    "device",
+    "asset_tag_or_model",
+    "symptom"
+  ],
+  "Software": [
+    "software_name",
+    "error_message",
+    "device"
+  ],
+  "Business Application": [
+    "application_name",
+    "error_message",
+    "users_affected"
+  ],
+  "Server & Infrastructure": [
+    "server_name",
+    "symptom",
+    "users_affected",
+    "time_started"
+  ],
+  "Security": [
+    "what_happened",
+    "device",
+    "time"
+  ],
+  "Other": []
+}

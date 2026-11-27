@@ -1,0 +1,52 @@
+{
+  "Access & Identity": [
+    "Password reset",
+    "MFA issue",
+    "Account locked",
+    "New access request"
+  ],
+  "Network & Connectivity": [
+    "VPN",
+    "Wi-Fi",
+    "LAN",
+    "DNS"
+  ],
+  "Email & Collaboration": [
+    "Outlook",
+    "Teams",
+    "Shared mailbox",
+    "Calendar"
+  ],
+  "Hardware": [
+    "Laptop",
+    "Printer",
+    "Monitor",
+    "Peripherals"
+  ],
+  "Software": [
+    "Installation",
+    "Licence",
+    "Crash or error",
+    "Update"
+  ],
+  "Business Application": [
+    "ERP",
+    "CRM",
+    "HR portal",
+    "Other"
+  ],
+  "Server & Infrastructure": [
+    "Server down",
+    "Storage",
+    "Database",
+    "Backup"
+  ],
+  "Security": [
+    "Phishing",
+    "Malware",
+    "Suspicious activity"
+  ],
+  "Other": [
+    "General query"
+  ]
+}

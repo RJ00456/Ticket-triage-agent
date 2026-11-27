@@ -1,0 +1,11 @@
+{
+  "Access & Identity": "SERVICE_DESK_L1",
+  "Network & Connectivity": "NETWORK_OPS",
+  "Email & Collaboration": "MESSAGING_TEAM",
+  "Hardware": "DESKSIDE_SUPPORT",
+  "Software": "SERVICE_DESK_L2",
+  "Business Application": "APP_SUPPORT",
+  "Server & Infrastructure": "INFRA_OPS",
+  "Security": "SOC_TEAM",
+  "Other": "SERVICE_DESK_L1"
+}
