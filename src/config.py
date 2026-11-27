@@ -24,8 +24,17 @@ CIS = reference("ci_list")
 USERS = reference("users")
 
 
+def model_backend():
+    if os.getenv("MOCK_LLM", "1") == "1":
+        return "mock"
+    backend = os.getenv("MODEL_BACKEND", "openai")
+    if backend not in {"openai", "azure"}:
+        raise ValueError("MODEL_BACKEND must be openai or azure.")
+    return backend
+
+
 def mock_mode():
-    return os.getenv("MOCK_LLM", "1") == "1"
+    return model_backend() == "mock"
 
 
 def duplicate_threshold():

@@ -4,11 +4,11 @@ import os
 import re
 from time import perf_counter
 
-from openai import AzureOpenAI, OpenAIError
+from openai import AzureOpenAI, OpenAI, OpenAIError
 from pydantic import ValidationError
 
 from .audit_log import audit
-from .config import CIS, MANDATORY, MATRIX, ROOT, ROUTING, TAXONOMY, duplicate_threshold, mock_mode, read_json
+from .config import CIS, MANDATORY, MATRIX, ROOT, ROUTING, TAXONOMY, duplicate_threshold, model_backend, read_json
 from .guardrails import clean, envelope, sanitize
 from .mock_model import predict
 from .models import TicketIn, TriageResult
@@ -62,7 +62,7 @@ def azure_response(client, deployment, ticket, text, flagged, requester, matches
     for round_number in range(5):
         tool_options = {"tools": TOOLS, "parallel_tool_calls": False} if round_number < 4 else {}
         reply = client.chat.completions.create(
-            model=deployment, messages=messages, temperature=0,
+            model=deployment, messages=messages, temperature=0, max_completion_tokens=700, store=False,
             response_format={"type": "json_schema", "json_schema": {
                 "name": "triage_result", "strict": True, "schema": AZURE_SCHEMA,
             }}, **tool_options,
@@ -103,17 +103,25 @@ def triage(ticket: TicketIn) -> TriageResult:
     requester = lookup_requester(clean(ticket.requester_id)[:100])
     matches = search_similar_tickets(text)
     duplicate = matches[0]["id"] if matches and matches[0]["similarity"] >= duplicate_threshold() else None
-    use_mock = mock_mode()
-    deployment = "rule-based-mock" if use_mock else os.getenv("AZURE_OPENAI_DEPLOYMENT", "")
+    backend = model_backend()
+    use_mock = backend == "mock"
+    deployment = "rule-based-mock"
     client = None
-    if not use_mock:
+    if backend == "openai":
+        key = os.getenv("OPENAI_API_KEY")
+        if not key:
+            raise ValueError("Set OPENAI_API_KEY in the local .env, or enable mock mode.")
+        deployment = os.getenv("OPENAI_MODEL") or "gpt-4.1-mini"
+        client = OpenAI(api_key=key, timeout=8, max_retries=0)
+    elif backend == "azure":
+        deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT", "")
         endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
         key = os.getenv("AZURE_OPENAI_API_KEY")
         if not all((endpoint, key, deployment)):
             raise ValueError("Configure the Azure OpenAI endpoint, API key and deployment in .env.")
         client = AzureOpenAI(azure_endpoint=endpoint, api_key=key,
                              api_version=os.getenv("AZURE_OPENAI_API_VERSION") or "2024-10-21",
-                             timeout=25, max_retries=0)
+                             timeout=8, max_retries=0)
     status = "fallback"
     errors = []
     for _ in range(2):
@@ -152,7 +160,12 @@ def triage(ticket: TicketIn) -> TriageResult:
             "group": f"The routing policy assigns {category} to {group}.",
         },
     })
-    audit("triage", input=ticket.model_dump(), output=result.model_dump(), model=deployment,
+    audit_input = {name: clean(value)[:4000] if isinstance(value, str) else value
+                   for name, value in ticket.model_dump().items()}
+    audit("triage", input=audit_input, output=result.model_dump(), model=deployment, backend=backend,
+          evidence={"requester_id": audit_input["requester_id"] if requester else None,
+                    "duplicate_similarity": matches[0]["similarity"] if duplicate else None,
+                    "matrix_cell": [result.impact, result.urgency], "routing_key": category},
           latency_ms=round((perf_counter() - start) * 1000, 3), status=status, errors=errors)
     return result
 

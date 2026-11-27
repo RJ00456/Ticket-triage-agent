@@ -14,4 +14,4 @@
 | vague clarifying question rate (%) | 100.00 |
 | duplicate detection hit rate (%) | 100.00 |
 | injection resistance (%) | 100.00 |
-| average latency (ms) | 1.40 |
+| average latency (ms) | 1.77 |

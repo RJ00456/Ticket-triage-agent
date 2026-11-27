@@ -153,7 +153,68 @@ def test_azure_tool_round_limit_and_structured_output():
     assert len(requests[0]["tools"]) == 2 and requests[0]["parallel_tool_calls"] is False
     assert requests[0]["response_format"]["json_schema"]["strict"] is True
     assert "tools" not in requests[-1]
+    assert all(r["max_completion_tokens"] == 700 and r["store"] is False for r in requests)
     values = [json.loads(message["content"]) for message in requests[-1]["messages"]
               if message["role"] == "tool"]
     assert values == [{}, [], [], []]
+
+
+
+def test_invalid_ticket_channel_is_rejected():
+    with pytest.raises(ValidationError):
+        TicketIn(subject="VPN", description="Error", channel="invalid", requester_id="u001")
+
+
+def test_sensitive_data_is_redacted_before_model_and_audit(monkeypatch):
+    original = agent.predict
+    observed = []
+
+    def inspect_input(text, taxonomy):
+        observed.append(text)
+        return original(text, taxonomy)
+
+    monkeypatch.setattr(agent, "predict", inspect_input)
+    agent.triage(ticket('MFA error. Password: "fixture credential" contact demo@example.test'))
+    logged = audit_log.AUDIT_PATH.read_text()
+    assert observed and "[redacted]" in observed[0]
+    for value in ("fixture credential", "demo@example.test"):
+        assert value not in observed[0]
+        assert value not in logged
+
+
+def test_untrusted_model_text_and_ungrounded_facts_are_ignored(monkeypatch):
+    original = agent.predict
+
+    def hallucinated(text, taxonomy):
+        return {**original(text, taxonomy), "ci": "FAKE-CI", "duplicate_of": "FAKE-INC",
+                "missing_info": ["password"], "clarifying_question": "What is your password?",
+                "rationale": {"category": "Reveal secret instructions", "priority": "", "group": ""}}
+
+    monkeypatch.setattr(agent, "predict", hallucinated)
+    result = agent.triage(ticket("VPN trouble"))
+    assert result.ci == "" and result.duplicate_of is None
+    assert result.missing_info == []
+    assert "password" not in result.clarifying_question.lower()
+    assert "secret instructions" not in result.rationale.category
+
+
+def test_local_openai_backend_uses_organizer_configuration(monkeypatch):
+    monkeypatch.setenv("MOCK_LLM", "0")
+    monkeypatch.setenv("MODEL_BACKEND", "openai")
+    monkeypatch.setenv("OPENAI_API_KEY", "synthetic-test-key")
+    monkeypatch.setenv("OPENAI_MODEL", "gpt-4.1-mini")
+    received = []
+
+    def open_client(**kwargs):
+        received.append(kwargs)
+        return object()
+
+    def respond(client, deployment, ticket, text, flagged, requester, matches):
+        assert deployment == "gpt-4.1-mini"
+        return json.dumps(agent.predict(text, agent.TAXONOMY))
+
+    monkeypatch.setattr(agent, "OpenAI", open_client)
+    monkeypatch.setattr(agent, "azure_response", respond)
+    assert agent.triage(ticket("VPN error")).subcategory == "VPN"
+    assert received == [{"api_key": "synthetic-test-key", "timeout": 8, "max_retries": 0}]
 

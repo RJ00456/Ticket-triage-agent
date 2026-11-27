@@ -51,6 +51,11 @@ with single:
             cols[0].metric("Priority", result.priority)
             cols[1].metric("Assignment group", result.group)
             cols[2].metric("Confidence", f"{result.confidence:.0%}")
+            with st.expander("Evidence and rule checks"):
+                st.text(f"priority_matrix.json · {result.impact} / {result.urgency} → {result.priority}")
+                st.text(f"routing.json · {result.category} → {result.group}")
+                if result.duplicate_of:
+                    st.text(f"historical_tickets.json · proposed duplicate {result.duplicate_of}")
             if result.vip:
                 st.info("VIP requester")
             if result.possible_prompt_injection:

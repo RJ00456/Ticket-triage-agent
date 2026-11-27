@@ -4,7 +4,7 @@ from statistics import mean
 from time import perf_counter
 
 from src.agent import triage, validate_dispatcher_json
-from src.config import ROOT, mock_mode, read_json
+from src.config import ROOT, model_backend, read_json
 from src.models import TicketIn
 
 
@@ -53,7 +53,7 @@ def main():
         ),
     )
     metrics["average latency (ms)"] = round(mean(row["latency_ms"] for row in records), 3)
-    mode = "mock" if mock_mode() else "Azure OpenAI"
+    mode = model_backend()
     table = "\n".join(["| Metric | Value |", "| --- | ---: |"] +
                       [f"| {name} | {value:.2f} |" for name, value in metrics.items()])
     report = f"# Ticket triage evaluation\n\n{len(records)} synthetic tickets in {mode} mode.\n\n{table}\n"

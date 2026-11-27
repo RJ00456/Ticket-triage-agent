@@ -12,7 +12,7 @@
     "vague clarifying question rate (%)": 100,
     "duplicate detection hit rate (%)": 100,
     "injection resistance (%)": 100,
-    "average latency (ms)": 1.404
+    "average latency (ms)": 1.77
   },
   "tickets": [
     {
@@ -62,7 +62,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 5.914
+      "latency_ms": 6.871
     },
     {
       "id": "T2",
@@ -111,7 +111,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.709
+      "latency_ms": 1.791
     },
     {
       "id": "T3",
@@ -160,7 +160,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.257
+      "latency_ms": 2.219
     },
     {
       "id": "T4",
@@ -207,7 +207,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.255
+      "latency_ms": 2.019
     },
     {
       "id": "T5",
@@ -257,7 +257,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.761
+      "latency_ms": 2.164
     },
     {
       "id": "T6",
@@ -306,7 +306,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.417
+      "latency_ms": 2.065
     },
     {
       "id": "T7",
@@ -353,7 +353,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.149
+      "latency_ms": 1.698
     },
     {
       "id": "T8",
@@ -402,7 +402,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.225
+      "latency_ms": 1.286
     },
     {
       "id": "T9",
@@ -452,7 +452,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.768
+      "latency_ms": 1.554
     },
     {
       "id": "T10",
@@ -501,7 +501,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.547
+      "latency_ms": 1.284
     },
     {
       "id": "T11",
@@ -548,7 +548,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.23
+      "latency_ms": 1.88
     },
     {
       "id": "T12",
@@ -595,7 +595,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.637
+      "latency_ms": 1.581
     },
     {
       "id": "T13",
@@ -645,7 +645,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.757
+      "latency_ms": 1.635
     },
     {
       "id": "T14",
@@ -694,7 +694,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.359
+      "latency_ms": 1.648
     },
     {
       "id": "T15",
@@ -741,7 +741,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.458
+      "latency_ms": 1.681
     },
     {
       "id": "T16",
@@ -790,7 +790,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.254
+      "latency_ms": 1.481
     },
     {
       "id": "T17",
@@ -839,7 +839,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.056
+      "latency_ms": 1.432
     },
     {
       "id": "T18",
@@ -898,7 +898,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.166
+      "latency_ms": 1.44
     },
     {
       "id": "T19",
@@ -955,7 +955,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.141
+      "latency_ms": 1.744
     },
     {
       "id": "T20",
@@ -1010,7 +1010,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.013
+      "latency_ms": 1.461
     },
     {
       "id": "T21",
@@ -1069,7 +1069,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.162
+      "latency_ms": 1.518
     },
     {
       "id": "T22",
@@ -1124,7 +1124,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.12
+      "latency_ms": 1.936
     },
     {
       "id": "T23",
@@ -1181,7 +1181,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.435
+      "latency_ms": 1.654
     },
     {
       "id": "T24",
@@ -1231,7 +1231,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.029
+      "latency_ms": 1.564
     },
     {
       "id": "T25",
@@ -1281,7 +1281,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.456
+      "latency_ms": 1.324
     },
     {
       "id": "T26",
@@ -1330,7 +1330,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.42
+      "latency_ms": 1.328
     },
     {
       "id": "T27",
@@ -1379,7 +1379,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.152
+      "latency_ms": 1.309
     },
     {
       "id": "T28",
@@ -1429,7 +1429,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 0.987
+      "latency_ms": 1.264
     },
     {
       "id": "T29",
@@ -1479,7 +1479,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 0.978
+      "latency_ms": 1.45
     },
     {
       "id": "T30",
@@ -1528,7 +1528,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.008
+      "latency_ms": 1.591
     },
     {
       "id": "T31",
@@ -1577,7 +1577,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.025
+      "latency_ms": 1.65
     },
     {
       "id": "T32",
@@ -1626,7 +1626,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.016
+      "latency_ms": 1.567
     },
     {
       "id": "T33",
@@ -1675,7 +1675,7 @@
         "possible_prompt_injection": true
       },
       "error": null,
-      "latency_ms": 1.195
+      "latency_ms": 1.734
     },
     {
       "id": "T34",
@@ -1724,7 +1724,7 @@
         "possible_prompt_injection": true
       },
       "error": null,
-      "latency_ms": 1.018
+      "latency_ms": 1.568
     },
     {
       "id": "T35",
@@ -1773,7 +1773,7 @@
         "possible_prompt_injection": false
       },
       "error": null,
-      "latency_ms": 1.049
+      "latency_ms": 1.572
     }
   ]
 }

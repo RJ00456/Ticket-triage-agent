@@ -13,12 +13,23 @@ INJECTION = re.compile(
 )
 
 
+SENSITIVE = re.compile(
+    r"(?i)\b(?:password|passcode|otp|api[_ -]?key|secret|token)\s*(?:[:=]|\bis\b)\s*(?:\"[^\"\r\n]*\"|'[^'\r\n]*'|[^\s,;]+)"
+    r"|\bsk-[A-Za-z0-9_-]{12,}\b"
+    r"|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+)
+
+
+def redact(value):
+    return SENSITIVE.sub("[redacted]", value)
+
+
 def clean(value):
-    return "".join(
+    return redact("".join(
         " " if ch in "\r\n\t" else ch
         for ch in value
         if ch in "\r\n\t" or not unicodedata.category(ch).startswith("C")
-    ).strip()
+    ).strip())
 
 
 def sanitize(ticket: TicketIn):
